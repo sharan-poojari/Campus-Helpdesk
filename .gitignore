@@ -1,0 +1,25 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+
+# Frappe generated files
+frappe-helpdesk/frappe-bench/
+frappe-helpdesk/logs/
+frappe-helpdesk/sites/*/private/
+frappe-helpdesk/sites/*/public/files/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
