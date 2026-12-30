@@ -107,7 +107,7 @@ function App() {
     return () => {
       ignore = true
     }
-  }, [statusFilter, categoryFilter])
+  }, [activePage, statusFilter, categoryFilter])
 
   const handleCreateTicket = async (e) => {
     e.preventDefault()
