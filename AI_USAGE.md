@@ -18,48 +18,39 @@ This feature involved multiple parts working together:
 - Displaying timestamps, users, and resolution notes.
 - Handling failed update requests without creating a false successful transition.
 
-### How AI Assisted
+### Accepted
 
-AI provided technical guidance for validation logic, Frappe REST API integration, Version record retrieval, and debugging.
+AI guidance on validation logic, Frappe REST API integration, Version record retrieval and debugging.
 
-### Developer Decisions
+### Changed / Rejected
 
-- Used Frappe as the source of truth for ticket data.
-- Used existing Frappe Version tracking instead of creating a separate history system.
-- Updated status and resolution details together in one Frappe document update.
-- Rejected invalid status transitions in the Python backend.
+I kept Frappe as the only store for tickets and history. I used Frappe's Version records instead of a separate history system, and update status and resolution details in a single request.
 
 ### Verification
 
-The developer tested the following:
-- Open to In Progress.
-- In Progress to Resolved.
-- Invalid status transition rejection.
-- Resolution without a note.
-- Resolution with a valid note.
-- History retrieval and timestamps.
-- Resolution details saved in Frappe.
-- Failed update simulation, verifying that the ticket remained unchanged and no successful history entry was created.
+I tested both valid transitions, rejection of an invalid transition and of a blank resolution note, history timestamps, the saved resolution details, and a simulated failed update.
 
-## Example 2: Non-Programming Task — Assignment Planning and Scope Decisions
+### Code
+
+`backend/main.py`: `update_ticket_status()` and `get_ticket_history()`
+
+## Example 2: Non-Programming Task — Requirement Check and Setup Documentation
 
 ### Representative Prompt
 
-"Help me organize the Campus Helpdesk assignment into development and testing tasks. Follow the assignment requirements, prioritize implementation, and avoid unnecessary features."
+"Conduct a requirements review of my Campus Helpdesk application, including the source code, README.md and AI_USAGE.md, against the assignment brief. Identify which requirements are fully met, partially met or missing, highlight any risks to reproducing the setup, and recommend fixes in order of priority."
 
-### How AI Assisted
+### Accepted
 
-AI helped organize the development sequence, testing checklist, and documentation structure.
+The AI pointed out that the README did not explain how to configure "In Progress" and had no step-by-step verification checklist. I added both.
 
-### Developer Decisions
+### Changed / Rejected
 
-- Prioritized required functionality over additional features.
-- Completed implementation and testing before preparing final documentation.
-- Excluded out-of-scope features such as login, email notifications, SLA configuration, and public deployment.
+The AI suggested a Python script to create the "In Progress" status. I rejected it and documented the manual steps in the README instead, to avoid adding code that the assignment does not need.
 
 ### Verification
 
-The developer checked the implemented features against the assignment requirements and manually tested the application through the React interface, FastAPI Swagger documentation, and Frappe Helpdesk.
+I checked the steps in Frappe and followed the README checklist. See `README.md`, Step 4 and section 9.
 
 ## Developer Responsibility
 

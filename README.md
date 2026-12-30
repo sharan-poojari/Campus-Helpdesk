@@ -107,6 +107,7 @@ Create a local `.env` file using `.env.example` as a reference.
 ```env
 MYSQL_ROOT_PASSWORD=your_database_password
 FRAPPE_ADMIN_PASSWORD=your_admin_password
+BENCH_IMAGE=frappe/bench@sha256:203c1695eed7a3da6fc5f91094cb6b7d77d74c3d8f6b193917a5afba8b4adf51
 ```
 
 Start Frappe:
@@ -139,17 +140,15 @@ FRAPPE_API_SECRET=your_frappe_api_secret
 
 Keep these credentials private.
 
-### Step 4: Configure ticket status
+### Step 4: Configure the "In Progress" status
 
-Ensure the Frappe Helpdesk ticket status configuration includes:
+1. Log in to Frappe as Administrator.
+2. Open `http://127.0.0.1:8000/app/hd-ticket-status/new`.
+3. Set **Label (Agent)** to `In Progress`.
+4. Set **Category** to `Open`.
+5. Keep **Enabled** checked and click **Save**.
 
-- Open
-- In Progress
-- Resolved
-
-The `In Progress` status must be configured in Frappe before using the application.
-
-The application uses the existing `HD Ticket` DocType and its `Resolution Details` field.
+`Open` and `Resolved` are already available in Helpdesk. The application uses the `HD Ticket` DocType and its `Resolution Details` field.
 
 ### Step 5: Set up Python backend
 
@@ -261,26 +260,18 @@ The backend retrieves these records to display ticket history.
 
 If the Frappe update request fails, the backend returns an error and does not create a separate history record. A failed update request therefore does not produce a successful status transition in the application.
 
-## 9. Testing Checklist
+## 9. Manual Verification Checklist
 
-- [x] Create a ticket successfully.
-- [x] Validate required ticket fields.
-- [x] Validate requester email.
-- [x] Display tickets newest first.
-- [x] Filter tickets by status.
-- [x] Filter tickets by category.
-- [x] View ticket details.
-- [x] Update Open to In Progress.
-- [x] Reject invalid status transitions.
-- [x] Reject resolution without a note.
-- [x] Resolve a ticket with a resolution note.
-- [x] Verify resolution details in Frappe.
-- [x] Verify ticket status history.
-- [x] Test failed status update behavior.
-- [x] Load sample tickets.
-- [x] Verify frontend production build.
-- [x] Verify frontend lint checks.
-- [x] Verify backend Python syntax.
+Start Frappe, the backend (port 8001) and the frontend first.
+
+1. **Create:** In React, open Create Ticket and submit a `Bug` ticket. Note the ticket ID. Its status is `Open`.
+2. **Filter:** In All Tickets, select status `Open` and category `Bug`. The ticket is listed.
+3. **Invalid transition:** In `http://127.0.0.1:8001/docs`, run `PATCH /api/tickets/{ticket_id}/status` with `status` = `Resolved` and `resolution_note` = `test`. Expect error 422, invalid status transition.
+4. **Start work:** In React, open the ticket and click Mark as In Progress.
+5. **Blank note:** In the API docs, run the same PATCH with `status` = `Resolved` and leave `resolution_note` empty. Expect error 422, resolution note required.
+6. **Resolve:** In React, enter a resolution note and click Resolve Ticket.
+7. **History:** The ticket shows Open to In Progress and In Progress to Resolved, with timestamps and the note.
+8. **Persisted in Frappe:** Open `http://127.0.0.1:8000/app/hd-ticket/<ticket_id>` and check the status and Resolution Details.
 
 ## 10. Verified Environment Versions
 

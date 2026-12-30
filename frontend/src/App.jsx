@@ -4,6 +4,11 @@ import './App.css'
 
 const API_URL = 'http://127.0.0.1:8001'
 
+const errorText = (detail, fallback) =>
+  Array.isArray(detail)
+    ? detail.map((d) => d.msg).join(', ')
+    : detail || fallback
+
 function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [statusFilter, setStatusFilter] = useState('All')
@@ -37,11 +42,11 @@ function App() {
 
       const params = new URLSearchParams()
 
-      if (statusFilter !== 'All') {
+      if (activePage === 'All Tickets' && statusFilter !== 'All') {
         params.append('status', statusFilter)
       }
 
-      if (categoryFilter !== 'All') {
+      if (activePage === 'All Tickets' && categoryFilter !== 'All') {
         params.append('category', categoryFilter)
       }
 
@@ -69,11 +74,11 @@ function App() {
       try {
         const params = new URLSearchParams()
 
-        if (statusFilter !== 'All') {
+        if (activePage === 'All Tickets' && statusFilter !== 'All') {
           params.append('status', statusFilter)
         }
 
-        if (categoryFilter !== 'All') {
+        if (activePage === 'All Tickets' && categoryFilter !== 'All') {
           params.append('category', categoryFilter)
         }
 
@@ -137,7 +142,7 @@ function App() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.detail || 'Failed to create ticket')
+        throw new Error(errorText(data.detail, 'Failed to create ticket'))
       }
 
       setSuccessMessage(
@@ -222,7 +227,7 @@ function App() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.detail || 'Failed to update ticket status')
+        throw new Error(errorText(data.detail, 'Failed to update ticket status'))
       }
 
       setStatusMessage('Ticket status updated successfully!')
