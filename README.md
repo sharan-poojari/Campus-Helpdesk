@@ -124,7 +124,7 @@ Open:
 
 Log in using the Administrator account and the admin password configured above.
 
-**Important:** The provided Docker Compose configuration initializes a new Frappe site. Existing database volumes retain their original credentials. Do not delete existing volumes when working with an existing setup.
+**Important:** The apps and site live inside the `frappe` container. `docker compose stop` and `start` keep your data. `docker compose down`, or recreating the container, builds a new site, so tickets and API keys must be set up again.
 
 ### Step 3: Configure Frappe API credentials
 
@@ -250,15 +250,9 @@ A non-empty resolution note is mandatory before a ticket can be marked Resolved.
 
 ## 8. Status and History Consistency
 
-Ticket status updates are sent to Frappe through a single document update.
+Status and resolution details are sent to Frappe in a single document update. Frappe saves them together with a Version record, and the backend reads those records to show ticket history, so status and history stay consistent.
 
-When resolving a ticket, the backend updates both the status and resolution details in the same Frappe document update request.
-
-Frappe Version tracking records document changes, including status changes, timestamps, and the user responsible.
-
-The backend retrieves these records to display ticket history.
-
-If the Frappe update request fails, the backend returns an error and does not create a separate history record. A failed update request therefore does not produce a successful status transition in the application.
+If Frappe rejects the update, the backend returns an error and nothing changes. If the connection times out, Frappe may or may not have saved it, so reload the ticket to see the stored status.
 
 ## 9. Manual Verification Checklist
 
